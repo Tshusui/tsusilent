@@ -99,6 +99,6 @@ View your exact real-time audio chain directly inside the app via the **Audio Si
 
 * **Presented by:** [Tshusui](https://www.instagram.com/tshusui_/?hl=en) *(Developer)*
 
-* **Software Tester:** MeloBall.
+* **Software Tester:** MeloBall
 
-tsusilent is the official public release name for the original tsusui**de projec
+tsusilent is the official public release name for the original tsusui**de project.
