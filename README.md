@@ -1,4 +1,4 @@
-# tsusuicide
+# tsusilent 
 
 A 100% offline Hi-Res music player for Android.
 
