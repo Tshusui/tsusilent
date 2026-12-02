@@ -102,3 +102,13 @@ View your exact real-time audio chain directly inside the app via the **Audio Si
 * **Software Tester:** MeloBall
 
 tsusilent is the official public release name for the original tsusui**de project.
+
+## Open Source Licenses
+
+**tsusilent** is a closed-source application built using the following open-source libraries, each licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0):
+
+* **AndroidX & Jetpack Compose** (Core KTX, Lifecycle, Material 3, Navigation, Room, DataStore, Palette, DocumentFile) — © The Android Open Source Project
+* **Jetpack Media3** (`exoplayer`, `session`, `common`, `ui`) — © The Android Open Source Project
+* **Kotlin Standard Library & Kotlinx Coroutines** — © JetBrains s.r.o. and Kotlin Programming Language contributors
+* **Coil** (`coil-compose`) — © Coil Contributors
+* **Google Guava** — © The Guava Authors
