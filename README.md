@@ -1,97 +1,140 @@
 # tsusilent
 
-**A Pure, 100% Offline Hi-Res Audio Player & Portable Audiophile Lab for Android (`v5.0.16`)**
+**A Flagship Hi-Res Audio Player & Portable Audiophile Lab for Android (`v5.2.0`)**
 
-*Clean-Room C++17 NDK Audio Engine (`Mysivate Engine v5` — 0% Media3, 0% ExoPlayer, 0% FFmpeg). Native DVD-Audio (`.ISO` / `.AOB` / `.MLP`), WavPack 32-bit/384 kHz, DSD64–DSD512, Direct Linux `usbdevfs` USB DAC Exclusive, ARMv8 NEON TT DR14 Meter, and 64-bit `double` DSP. Zero internet permissions, zero telemetry, pure sound.*
+*Built around **`Mysivate Engine v5`** — a 100% Clean-Room C++17 / ARMv8 NEON Audio Engine (0% Media3, 0% ExoPlayer, 0% FFmpeg, 0% Guava), verified by 78 native C++17 unit tests. Native DVD-Audio (`.ISO` / `.AOB` / `.MLP`), WavPack 32-bit/384 kHz, DSD64–DSD512, Direct Linux `usbdevfs` USB DAC Exclusive, 64-bit `double` DSP, ARMv8 NEON TT DR14 Meter, Offline Sonic Canvas Galaxy, Real-Time Visualizers, and 120fps Physical Liquid Glass Pro.*
+
+---
+
+## Two Editions — One Uncompromised Hi-Res Core
+
+> **Core Philosophy:** Whether you choose the **Pure Offline** or **Streaming** build, **`tsusilent` is first and foremost an uncompromised local Hi-Res audio player and portable mastering lab.** In the Streaming Edition, online search, playback, downloading, and Live Radio are strictly **secondary convenience utilities** routed through the exact same `Mysivate` 64-bit DSP & USB DAC pipeline — never a compromise on bit-exact offline engineering.
+
+| Specification | Pure Offline Edition (`v5.2.0-offline`) | Streaming Edition (`v5.2.0-streaming`) |
+| :--- | :--- | :--- |
+| **Primary Focus** | **100% Pure Offline Hi-Res Playback & Audiophile Lab** | **Hi-Res Local Core** + Optional Streaming / Live Radio |
+| **Audio Engine & DSP** | Full `Mysivate Engine v5` C++17 (21+ formats, DVD-A, DSD512, USB DAC Exclusive, 64-bit DSP, DR14, ABX, Visualizers, Sonic Canvas) | Identical `Mysivate Engine v5` C++17 Core |
+| **Network Permissions** | **Zero** (`0` `INTERNET`, `0` `ACCESS_NETWORK_STATE`, `0` bytes network I/O) | `INTERNET` & `ACCESS_NETWORK_STATE` *(used strictly on explicit user action)* |
+| **APK Footprint & Stack** | Ultra-clean, lightweight — **no `yt-dlp`, no `libpython.zip.so`** | Includes YouTube InnerTube/WebView V8, SoundCloud API v2, embedded `yt-dlp` fallback & `ntfy.sh` Live Radio |
+| **5-Tab Navigation Layout** | `Albums & Playlists` · `Tracks` · **`Wrapped` (Center)** · `PEQ` · `Settings` | `Albums & Playlists` · `Tracks` · `Streaming` · `PEQ` · `Settings` |
+| **UI & Visuals** | **Physical Liquid Glass Pro (120fps)** + Android 17 Deep Color + **Live 3-Mode Language Switcher** *(Default EN/VI · Pure English · Pure Vietnamese)* | **Physical Liquid Glass Pro (120fps)** + Android 17 Deep Color |
+| **Telemetry / Ads / Accounts** | **0% — Zero trackers, zero ads, zero accounts** | **0% — Zero trackers, zero ads, zero accounts** |
 
 ---
 
 ## Why `tsusilent`?
 
-Most Android music players rely on Android's system audio stack or third-party wrapper libraries that route audio through the OS mixer, forcing sample rate conversion (SRC) to 48 kHz and limiting support for true audiophile disc formats. **`tsusilent` v5.0.16** replaces the entire playback stack with **`Mysivate Engine v5`** — a self-contained, clean-room **C++17 / ARMv8 NEON** engine built from scratch for bit-exact offline playback and mastering analysis:
+Most Android music players wrap Android's OS media stack or FFmpeg, routing audio through the system mixer (forcing 48 kHz SRC) while ignoring true optical disc masters and objective acoustic tooling. **`tsusilent` v5.2.0** replaces the entire stack from file descriptor to USB isochronous packet with five purpose-built C++17 engines:
 
-- **100% Clean-Room C++17 Engine (0% Media3 / 0% FFmpeg / 0% Guava):** Powered by `MysivateTransportEngine` (3-thread lock-free pipeline: `Decode Producer` → `64-bit Double DSP & Resampler` → `262,144-float Output Ring` → `AAudio / Linux usbdevfs`), verified by 73 native C++17 unit tests.
-- **Native DVD-Audio (`.ISO` / `.AOB` / `.MLP`) & 21+ Audio Formats:** Opens 4.7–8.5 GB DVD-Audio disc images directly via a zero-`mmap` 64 KB sliding-window `PagedFdReader` with bit-exact Meridian Lossless Packing (`.MLP` 5.1 24/96 & 2.0 24/192) decoding, multi-PGC `IFO` parsing, and CPPM copy-protection blocking.
-- **Direct USB DAC Exclusive (`usbdevfs`) & Dual-Stage Hearing Protection:** Communicates directly with UAC 1.0 & UAC 2.0 USB DACs via Linux `usbdevfs` with hardware `GET_RANGE` / `GET_CUR` / `CS_CLOCK_VALID` verification, Explicit Async Feedback clock telemetry, and dual-stage `< 150 ms` `SafetyAutoKill` protection.
-- **100% Offline Architecture:** Declares **zero `INTERNET` permissions**. No cloud accounts, no trackers, no ads — all scanning, DR14 metering, ABX caching, and `.tsubak` backups stay strictly on your device.
-
----
-
-## Audio Signal Path
-
-Inspect your live bit-depth, sample rate, clock drift, and active DSP stages in real time via the **Audio Signal Path** monitor:
-
-```text
-[ Native DSD Mode (1-bit Bit-Perfect — Hardware Verified) ]
-  DSF / DFF (DSD64–512) ──► Bypass All DSP ──► C++ usbdevfs Driver (UAC2 RAW_DATA, 0x69 silence) ──► USB DAC (Native 1-bit)
-
-[ Pure Bit-Perfect PCM Mode (DSP Off) ]
-  Lossless / DVD-A / WV ──► Bypass DSP ──► C++ usbdevfs Driver (UAC1/UAC2 Locked Clock) ──► USB DAC (Native Rate)
-
-[ Audiophile 64-bit Double (FP64) DSP Mode (DSP On) ]
-  21+ Codecs / DSD 64fp ──► HDCD / De-Emphasis (64fp) ──► UPOLS FIR Convolver (NEON)
-                        ──► 10-Band PEQ (64fp) ──► Drasula Spatial / Downmix (64fp)
-                        ──► Pre-Gain SafetyAutoKill ──► USB DAC (usbdevfs) / AAudio Low-Latency
-```
+1. **`MysivateTransportEngine` (3-Thread Lock-Free C++17 Core — 78/78 Unit Tests):** Decodes 21+ Hi-Res formats including **native 4.7–8.5 GB DVD-Audio `.ISO` / `.AOB` / Meridian `.MLP`** via a zero-`mmap` `2 MB` LRU `PagedFdReader`, **WavPack 32-bit/384 kHz**, and **DSD64–DSD512** with gapless `0 ms` transitions.
+2. **`UsbDevFsBackend` & Dual-Stage `SafetyAutoKill`:** Speaks directly to UAC 1.0 / 2.0 USB DACs over Linux `usbdevfs` with hardware clock verification, Async Feedback telemetry (`Hz` / `ppm` / URB), hardware Native 1-bit DSD, and `< 150 ms` DC/noise hearing protection.
+3. **`DspPipeline64` (Pure IEEE `double` FP64 DSP):** Real-time HDCD (16 → 20-bit), Auto De-Emphasis, **`tsu-limiter`** smart headroom booster, **UPOLS Partitioned FFT FIR Convolver (NEON)**, **64-bit 10-Band PEQ**, and **Drasula Spatial (3D / 5.1 / 8D)**.
+4. **Portable Mastering & Analysis Lab (`tsu-NEON` DR14 + `ABX Arena` + `RealtimeAudioAnalyzer`):** Instant 0.7-second Play-hold TT DR14 + 4× True Peak (`dBTP`), Dual-Deck sub-sample aligned ABX & Phase Null X-Ray ($A - B$), plus IEC 60268-17 Dual VU Meters, 192 kHz Ultrasonic Spectrum, and foobar2000-style Dual Spectrogram.
+5. **`SonicFingerprinter` (100% Offline Audio Galaxy & 3-Layer Discovery):** Clean-room C++17 FFT acoustic vector extraction (32-float timbre/rhythm/chroma signature) powering an interactive **Sonic Canvas** star-map with Lasso playlist creation, Sonic Path mood trajectories, and Forgotten Gems discovery — zero cloud, zero external AI APIs.
 
 ---
 
-## Core Architecture & Features (`v5.0.16`)
+## Live Audio Signal Path
 
-### 1. `Mysivate Engine v5` — Clean-Room C++17 Playback & Zero-`mmap` DVD-Audio
+Inspect every stage from source bit-depth and sample rate to DAC clock drift and active DSP in real time via the **Audio Signal Path** monitor:
+
+~~~text
+[ Native DSD — 1-bit Bit-Perfect (Hardware Verified) ]
+  DSF / DFF (DSD64–512)
+    ├─► Bypass All DSP
+    ├─► C++ usbdevfs (UAC2 RAW_DATA, 0x69 silence)
+    └─► USB DAC (Native 1-bit)
+
+[ Pure Bit-Perfect PCM (DSP Off) ]
+  Lossless / DVD-A / WV
+    ├─► Bypass DSP
+    ├─► C++ usbdevfs (UAC1/UAC2 Locked Clock)
+    └─► USB DAC (Native Sample Rate)
+
+[ Audiophile 64-bit Double (FP64) DSP (DSP On) ]
+  21+ Codecs / DSD 64fp
+    ├─► HDCD / De-Emphasis ──► UPOLS FIR (NEON)
+    ├─► 10-Band PEQ ──► tsu-limiter ──► Drasula / Downmix
+    ├─► Pre-Gain SafetyAutoKill ──► USB DAC / AAudio
+    └─► RealtimeAudioAnalyzer (Zero Bit-Perfect Impact)
+~~~
+
+---
+
+## Complete Engine & Feature Architecture (`v5.2.0`)
+
+### 1. `Mysivate Engine v5` — Clean-Room C++17 Playback, DVD-Audio & WavPack 384 kHz
 
 - **Three-Thread Lock-Free Transport (`MysivateTransportEngine`):**
-  - *Producer Thread:* Decodes audio chunks (`256` frames) into a lock-free `RawPcmChunk` ring buffer with sample-accurate `.CUE` slicing, zero-gap (`0 ms`) track preloading, and decode-error halt protection (never auto-skips endlessly on corrupt files).
-  - *DSP & Resampler Thread:* Processes all audio in **64-bit IEEE `double` (`FP64`)** precision with anti-aliased Catmull-Rom fractional rate conversion when hardware rate adaptation is required.
-  - *Output Thread:* Feeds a **262,144-float lock-free ring buffer** (`~371 ms` at `352.8 kHz`) to either `UsbDevFsBackend` or `AAudioBackend` (`LOW_LATENCY`, instant `< 1 ms` software ring flush on seek).
+  - *Decode Producer Thread:* Streams `256`-frame blocks into a lock-free `RawPcmChunk` ring with sample-accurate `.CUE` slicing, zero-gap (`0 ms`) track preloading, and decode-error halt safety (never auto-skips endlessly through broken files).
+  - *FP64 DSP & Resampler Thread:* Runs the entire signal chain in **64-bit IEEE `double`** precision with automatic anti-aliased Catmull-Rom fractional resampling only when hardware limits require rate adaptation.
+  - *Output Thread:* Feeds a **262,144-float lock-free ring buffer** (`~371 ms` at `352.8 kHz`) to `UsbDevFsBackend` or `AAudioBackend` (`LOW_LATENCY`, `< 1 ms` software ring flush on seek, automatic output recovery after headphone unplug).
 - **Native DVD-Audio Disc & Stream Engine (`DvdaDecoder` + `MlpDecoder`):**
-  - Parses **UDF 1.02 / ISO-9660** `.ISO` disc images (`AMG_TT_SRPT`, `ATS_01_0.IFO` multi-PGC tables, `AUDIO_PP.IFO` `SAMG` fallback) without `mmap()` so full dual-layer DVD-Audio images open instantaneously with minimal RAM.
-  - Bit-exact **Meridian Lossless Packing (`.MLP`)** decoder supporting 1- and 2-substream 5.1 (`24-bit/96 kHz`) and 2.0 (`24-bit/192 kHz`) streams, dynamic FIR/IIR prediction, channel rematrixing, CRC-8 validation, and uncompressed `.AOB` LPCM (`16/20/24-bit`).
-  - Automatic **CPPM encryption guard** blocks encrypted commercial DVD-Audio titles cleanly (`-10`) before any audio reaches the output.
-- **FP64 DVD-Audio / 5.1 Multichannel Downmix (4 Modes):**
-  - **BS.775 Strict (Default):** ITU-R BS.775-3 (`-7.66 dB` headroom, zero clipping, zero limiter, preserves true DR14).
-  - **BS.775 + LFE:** Adds the `.1` subwoofer channel (`-6 dB` via 4th-order Linkwitz-Riley low-pass at `120 Hz`).
-  - **Disc SMART:** Uses the mastering engineer's `ATS_DMX_COEFF` downmix matrix embedded inside the DVD-Audio `.IFO`.
-  - **6ch / Drasula:** Routes discrete 6-channel `[L, R, C, LFE, Ls, Rs]` directly into **Drasula 5.1** binaural rendering on headphones.
-- **Album RAM Lock:** Optionally locks an entire album's raw audio files into RAM (`128 MB – 1024 MB` budget) for **0 Flash I/O** during playback.
+  - Reads **UDF 1.02 / ISO-9660** `.ISO` disc images (`AMG_TT_SRPT`, multi-PGC `ATS_01_0.IFO`, `AUDIO_PP.IFO` `SAMG` fallback) through a zero-`mmap` `2 MB` LRU `PagedFdReader` — dual-layer `8.5 GB` images open instantaneously without exhausting RAM.
+  - Bit-exact **Meridian Lossless Packing (`.MLP`)** decoding for 1- and 2-substream 5.1 (`24-bit/96 kHz`) and 2.0 (`24-bit/192 kHz`) streams with dynamic FIR/IIR prediction, channel rematrixing, CRC-8 & **`lossless_check_data` verification**, uncompressed `.AOB` LPCM (`16/20/24-bit`), and automatic **CPPM encryption blocking (`-10`)**.
+  - **4 FP64 Multichannel Downmix Modes:** `BS.775 Strict` (`-7.66 dB` headroom, zero clipping, preserves DR14), `BS.775 + LFE` (`-6 dB` via 4th-order Linkwitz-Riley `120 Hz` LPF), `Disc SMART` (disc-authored `ATS_DMX_COEFF` matrix from `.IFO`), and `6ch → Drasula 5.1` discrete binaural routing.
+- **WavPack (`.WV`) v4/v5 Lazy Streaming:** Full 8–32-bit integer (`ID_WVX_BITSTREAM 0x0C` + `wvxCRC`) and 32-bit float decoding up to **`384 kHz`** (`ID_SAMPLE_RATE 0x27`), APEv2 tags, and `< 1 ms` opening/seeking on `800+ MB` single-file rips.
+- **DSD64–DSD512 Engine:** 16 isolated dynamic handles supporting UAC2 Native 1-bit DSD, DoP 1.1, and a **Multistage 64-bit `double` FIR Decimator** (`128-tap` symmetric Byte-LUT `> 121 dB` alias rejection + `31-tap` & `111-tap` Half-Band brickwall filters) targeting `44.1 – 352.8 kHz`.
+- **Album RAM Lock (`AlbumRamCache`):** One-tap preload of an entire album into native C++17 RAM (`128 MB – 1024 MB` budget) for **0 Flash I/O** during playback.
 
-### 2. Direct Linux `usbdevfs` USB DAC Engine & Dual-Stage Hearing Protection
+### 2. Direct Linux `usbdevfs` USB DAC Exclusive & Hearing Safety
 
-- **Strict UAC 1.0 & UAC 2.0 Hardware Handshake (`UsbDevFsBackend`):**
-  - Detaches Android's kernel `snd-usb-audio` driver cleanly, mutes the Playback `Feature Unit` (strictly separated from microphone/capture units), drops the interface to Zero-Bandwidth `Alt 0` to flush DAC PLL/FIFO buffers, configures UAC2 `Clock Selector` pins, queries hardware-supported sample rates via UAC2 `GET_RANGE (0x02)`, and verifies `SET_CUR` + `GET_CUR` readback + `CS_CLOCK_VALID (0x0200)` before streaming.
-  - Real-time **USB Hardware Telemetry** black-box readout: DAC feedback clock (`Hz` & `ppm` drift), wire bit-depth/subslot bytes, `EP OUT` / `FB IN` addresses, and live Isochronous URB / underrun counters.
-- **Hardware-Verified Native DSD & `DSD to PCM` (44.1 – 352.8 kHz):**
-  - Detects hardware UAC2 `RAW_DATA` (`bmFormats` bit 31 / `bFormatType = 0x04`) for **Native 1-bit DSD** (`DSD64 – DSD512`) with DSD silence byte `0x69` and automatic DSP bypass.
-  - For PCM DACs, `DSD to PCM` uses a **Multistage 64-bit `double` decimator** (128-tap symmetric Byte-LUT `120.8 dB` alias rejection + 31-tap & 111-tap `> 107.4 dB` Half-Band brickwall filters) with selectable `44.1 / 88.2 / 176.4 / 352.8 kHz` output (`44.1 kHz` default; rates unsupported by the attached DAC are hardware-locked in Settings).
-- **Dual-Stage Hearing Safety Auto-Kill (`SafetyAutoKill`):**
-  - Inspects audio **before** digital volume attenuation inside `DspPipeline64` and again immediately **before** USB wire serialization inside `UsbDevFsBackend`. Automatically mutes and halts playback in **`< 150 ms`** if dangerous DC offset (`>= 0.65`) or uncorrelated full-scale white-noise bursts occur — even when digital volume is lowered to `-20 dB`.
+- **Strict UAC 1.0 & UAC 2.0 Handshake (`UsbDevFsBackend`):** Detaches Android's kernel `snd-usb-audio` driver, isolates Playback vs. Capture `Feature Units`, parks the interface at Zero-Bandwidth `Alt 0` to flush DAC PLL/FIFO buffers, configures UAC2 `Clock Selector` pins, queries hardware rates via `GET_RANGE (0x02)`, and confirms `SET_CUR` + `GET_CUR` readback + `CS_CLOCK_VALID (0x0200)`.
+- **USB Hardware Black-Box Telemetry:** Live display of DAC Explicit Async Feedback frequency (`16.16` / `10.14` fixed-point `Hz` & `ppm` drift), wire bit-depth/subslot bytes, `EP OUT` / `FB IN` endpoints, and Isochronous URB / underrun counters.
+- **Dual-Stage Hearing Protection (`SafetyAutoKill`):** Monitors audio pre-volume inside `DspPipeline64` and again immediately pre-USB-wire inside `UsbDevFsBackend`, muting and halting in **`< 150 ms`** upon dangerous DC offset (`>= 0.65`) or uncorrelated full-scale noise bursts.
 
-### 3. ARMv8 NEON TT DR14 Dynamic Range Meter (`tsu-NEON`)
+### 3. 64-bit `double` (`FP64`) DSP Suite
 
-- **Official TT DR14 Algorithm + 4x Oversampled True Peak:** Computes exact RMS, peak, Crest Factor, and official **DR14** scores (`DR1` – `DR20+`) accelerated with **ARMv8 NEON SIMD** intrinsics.
-- **Flexible Measurement:** Measure single tracks, full albums, `.CUE` tracks, or multi-group DVD-Audio `.ISO` titles from the Library, or **hold the Play button for 4 seconds** on Now Playing for an instant live DR14 diagnostic report.
+- **Front-End Restoration:** Real-time **HDCD Decoder (16 → 20-bit)** with Type A/B packet verification (`Peak Extension +6 dB` & `Low-Level Gain`) and **Auto De-Emphasis (IEC 60908 — 50µs / 15µs)** from `.CUE` `FLAGS PRE` or audio tags.
+- **`tsu-limiter` (FP64 Smart Headroom Booster & True-Peak Brickwall):** Intelligently lifts quiet, wide-dynamic-range recordings (up to `+12 dB` headroom makeup) while staying completely transparent (`0 dB` boost) on hot masters, capped by a `-0.3 dBFS` brickwall true-peak ceiling.
+- **UPOLS Partitioned FFT FIR Convolver (`ARM NEON`):** Zero-allocation convolution (`B = 512`, `FFT = 1024`, up to `65,536 taps/ch`) for Mono, Stereo, and 4-channel True-Stereo BRIR (`.wav`, `RF64`, `.irs` from AutoEq, JamesDSP, Viper4Android, HeSuVi/Impulcifer) with 64-tap Kaiser-Sinc auto-resampling, FFT Auto-Headroom, and phase-aligned Wet/Dry mix.
+- **64-bit 10-Band Parametric EQ:** Direct Form II Transposed Biquads (`LS`, `PK`, `HS`, `LP`, `HP`), compact `5×2` band grid, live **Frequency Response Graph**, Auto-Preamp anti-clipping (`-24.0` to `0.0 dB`), and **Equalizer APO / AutoEQ `.txt`** import & export.
+- **Drasula Spatial Engine (`DrasulaEngine`):** 4 FP64 spatial modes (**3D Studio**, **Drasula 3D**, **Drasula 5.1**, **Drasula 8D**) with live Intensity, Room Size, Bass Lock (`< 120 Hz`), and 8D Orbit Speed controls — protected by **Hardware Output Guard** (hard-locks Bit-Perfect Bypass on a single mono phone speaker).
+- **Headphone Auto Volume (RAM-Only Privacy):** Optional voice-band (`300 – 3400 Hz`) ambient speech detection while wearing headphones, processed exclusively in RAM with zero audio recording or disk writes.
 
-### 4. 64-bit `double` DSP Suite: FIR Convolver, 10-Band PEQ, HDCD & Drasula Spatial
+### 4. Portable Mastering Lab: `tsu-NEON` DR14, ABX Arena & `RealtimeAudioAnalyzer`
 
-- **UPOLS Partitioned FFT FIR Convolver (`ARM NEON`):** Zero-allocation Uniformly Partitioned Overlap-Save convolution (`B = 512`, `FFT = 1024`, up to `65,536 taps/ch`) supporting Mono, Stereo, and 4-channel True-Stereo BRIR (`.wav`, `RF64`, `.irs` from AutoEq, Viper4Android, JamesDSP, HeSuVi / Impulcifer) with 64-tap Kaiser-Sinc auto-resampling (`44.1 – 384 kHz`), FFT Auto-Headroom, and phase-aligned Wet/Dry mix.
-- **64-bit 10-Band Parametric EQ:** Transposed Direct Form II Biquad filters (Low-Shelf, Peak, High-Shelf), Negative Preamp (`-24.0` to `0.0 dB`), interactive **Frequency Response Graph**, and direct **AutoEQ / Equalizer APO** `.txt` import.
-- **Front-End Restoration (`64fp`):** Real-time **HDCD Decoder (16 → 20-bit)** with dual-packet Type A/B sync verification (`Peak Extension +6 dB` & `Low-Level Gain`) and **Auto De-Emphasis (IEC 60908 — 50µs / 15µs)** triggered automatically by `.CUE` `FLAGS PRE` or FLAC/ID3 tags.
-- **Drasula Spatial Engine & Hardware Output Guard:** 64-bit spatial processing (**3D Studio**, **Drasula 3D**, **Drasula 5.1**, **Drasula 8D**) with an automatic **Hardware Output Guard** that enforces Bit-Perfect Bypass on a phone's single mono speaker and unlocks binaural spatialization on headphones or USB DACs.
-- **Headphone Auto Volume (RAM-Only Privacy):** Optional voice-band (`300 – 3400 Hz`) ambient speech detector when wearing headphones — processes microphone spectral energy transiently in RAM with **zero audio recording or disk writes**.
+- **ARMv8 NEON TT DR14 Meter (`tsu-NEON`):** Exact Pleasurize Music / AES17 3.0-second block DR analysis + **4× Oversampled Inter-Sample True Peak (`dBTP`)**, supporting individual tracks, albums, `.CUE` splits, and DVD-Audio `.ISO` titles, with **foobar2000-style DR log export** and an instant **0.7-second Play-button hold** trigger right from Now Playing.
+- **ABX Mastering Arena & Audio X-Ray ($A - B$):**
+  - Smart title normalization (strips disc prefixes like `A1`/`01-` and remaster suffixes) to auto-group *"Same Track, Different Mastering"* candidates for instant A/B selection.
+  - Dual-Deck C++17 `mmap` playback across mismatched formats/sample rates (`.ISO`, `.WV`, `.DSF`, `.FLAC`, `.CUE`), 2-anchor FFT cross-correlation sub-sample alignment (`< 0.05 ms`), 180° polarity & tape speed drift compensation, **EBU R128** loudness matching, side-by-side DR14/True-Peak comparison, real-time **Null Depth (dB)** X-Ray ($A - B$), and 10/16-trial blind ABX with exact binomial $p$-value statistics.
+- **Real-Time Audio Visualizers (`RealtimeAudioAnalyzer` C++17 — 0% Bit-Perfect Impact):**
+  - **Dual VU Meter:** Calibrated to **IEC 60268-17 (`300 ms` ballistics)** with 3 themes (*Classic Amber*, *Dynamic Theme*, *Digital LED*), adjustable reference calibration (`-24` to `-6 dB`), and an OLED-safe **Hi-Fi Desk** fullscreen mode.
+  - **48-Band Nyquist Spectrum Analyzer:** True logarithmic scaling all the way up to **`192 kHz` ultrasonic** playback.
+  - **Dual L/R foobar2000 Spectrogram:** 5 built-in palettes (*Classic foobar2000*, *Thermal*, *Emerald Cyan*, *Monochrome*, *Dynamic Theme*) plus a **5-stop Custom Color Picker**.
 
-### 5. ABX Mastering Arena & Audio X-Ray (`Phase Null Test: A − B`)
+### 5. `SonicFingerprinter` C++17 — Offline Sonic Canvas & 3-Layer Discovery
 
-- **Direct `Mysivate Core 64fp` Dual-Deck Comparison:** Compare any two masters side-by-side across different sample rates and formats — including **DVD-Audio (`.ISO`/`.AOB`/`.MLP`)**, **WavPack 32-bit/384 kHz**, **DSD64–512**, **FLAC/WAV**, and **`.CUE` tracks**.
-- **Sub-Sample Auto Alignment & EBU R128 Matching:** 2-anchor FFT Cross-Correlation + Parabolic Interpolation (`< 0.05 ms` precision), automatic 180° polarity detection, analog tape speed drift compensation, and **ITU-R BS.1770-4 / EBU R128** loudness matching.
-- **Audio X-Ray ($A - B$) & Blind ABX:** Real-time **Null Depth (dB)** meter, difference gain boost (`0 / +6 / +12 / +18 dB`), micro-offset nudging (`±0.1 / ±0.5 ms`), and 10- or 16-trial randomized blind ABX testing with exact binomial $p$-value statistics.
+- **Zero-Cloud Acoustic Indexing:** Samples `3 × 4s` slices (`25% / 50% / 75%`) directly through `AudioSession` (works on FLAC, WavPack, DSD, `.CUE`, DVD-A `.ISO`), downsamples to `22.05 kHz` mono, and extracts a **32-float acoustic fingerprint** (*Energy RMS, Dynamic Range, Onset Density, BPM, Spectral Centroid, Spectral Rolloff, 13 MFCCs, 12-semitone Chroma*) stored locally in Room DB v7.
+- **Sonic Canvas (Interactive Audio Galaxy):** Maps your entire offline library as a navigable constellation by Energy & Brightness:
+  - **Lasso Selection:** Draw a freeform loop around any cluster of stars to instantly play or save as a custom Playlist.
+  - **Sonic Path:** Draw a continuous path across the galaxy to queue a smooth emotional transition from calm to energetic (or vice versa).
+  - **Album Mood Arc:** Visualize the acoustic trajectory of any album across the star-map.
+- **3-Layer Offline Recommendations:** Track Radio, **Forgotten Gems** (weighted by play history, skip counts, and listening hour), Local Mood Mixes, and **Smart Auto-Queue**.
 
-### 6. Immersive UI, Spotify-Style Landscape Split Lyrics & 12 Home Screen Widgets
+### 6. Physical Liquid Glass Pro (120fps) & Android 17 Experience
 
-- **Edge-to-Edge Immersive UI & Landscape Split-View:** Hides system status bar clock/battery for distraction-free listening; rotating to landscape switches automatically to a 2-pane console with a **Spotify-Windows-style right-side live synced Lyrics split panel** (tap any lyric line to seek).
-- **Library, Wrapped & Offline Backup:** Full Scan & Folder Scan (SAF), `.CUE` & embedded FLAC `CUESHEET` splitting, Lock Screen Player, Sleep Timer, **Weekly Top 20 Wrapped** card export, and **`SaveYourself` (`.tsubak`)** encrypted/offline library & DSP backup.
-- **12 Instant-Response Home Screen Widgets (6 Classic + 6 Real-Physics Liquid Glass):**
-  - *6 Classic Widgets:* `Cover Card (2×2)`, `Cover Only (2×2)`, `Compact Pill Bar (4×1)`, `Live Lyrics Bar (4×1)`, `Full Deck (4×2)`, and `Wave Seek Deck (4×2)` (30 FPS vector wave + 16-zone touch-to-seek).
-  - *6 Liquid Glass Widgets:* `Liquid Glass Card (2×2)`, `Liquid Glass Cover (2×2)`, `Liquid Glass Pill (4×1)`, `Liquid Glass Lyrics (4×1)`, `Liquid Glass Full Deck (4×2)`, and `Liquid Glass Wave Deck (4×2)` rendered with physical Snell RGB chromatic dispersion and Fresnel bevel highlights.
+- **Zero-Lag Localized 3-Tap AGSL Optics (Android 13–17):** Instead of running heavy full-screen offscreen shaders that tank frame rates, `NavHost` records once into a Compose `GraphicsLayer` while only the compact **`MiniPlayerBar` (~64dp)** and **`Floating Tab Bar` (58dp)** run a hardware-blurred **3-tap AGSL Edge Refraction + RGB Chromatic Dispersion + Vibrancy (`+18%`)** pass — cutting GPU fill cost by **> 90%** for locked 120fps scrolling.
+- **Movable Convex Tab Droplet Lens:** Holding and gliding the elastic velocity-stretched glass pill across the 5 bottom tabs dynamically bends and disperses scrolling album artwork directly beneath the droplet at 120Hz with feather-light hardware haptic ticks.
+- **Physical `NowPlayingScreen` Optics:**
+  - **`AmbientLivingBackdrop`:** Generates a vibrant pre-blurred `48×48` mesh once per track change (`< 1 ms` CPU) and drifts two counter-rotating GPU layers at 0 recompositions/frame behind airy floating controls.
+  - **`LiquidGlassSlider` (Magnifying Droplet):** Compact glass capsule at rest; expands via spring physics on touch into a transparent magnifying droplet (`1.62×` track magnification inside the lens, velocity squash-and-stretch, Cyan/Pink prismatic rim dispersion).
+  - **`TouchReactiveGlassButton` & Seamless 360° Fresnel Rims:** Radiates an optical caustic glow from the exact fingertip contact point with spring compression, paired with unbroken 360° Fresnel borders across all cards and circular controls.
+  - **Instant Live Toggle:** Switch between **Liquid Glass Pro** and **Pure Material You 3** in Settings with zero restart.
+- **Android 17 Deep Color Tuning & Live 3-Mode Language:**
+  - 4 Material You tonal intensities (*Natural / Soft / Bright / Bold*) + continuous **Hue Shift (`-180°` to `+180°`)** synchronized across the UI and exported **Wrapped PNG** cards.
+  - **Live 3-Mode Language Switcher (Offline Edition):** Keep the signature **`Default (EN/VI)`** hybrid style, or switch live to **Pure English** or **Pure Vietnamese** without restarting.
+- **11 Real-Time No-Delay Home Screen Widgets, Quick Tiles & Ecosystem:**
+  - **11 Home Screen Widgets:** `Cover Card`, `Cover Overlay`, `Glass Cover Card`, `Pill Bar`, `Lyrics Bar`, `Lyrics Deck (4×2)`, `Full Deck (4×2)`, `Wave Seek Deck (4×2)` (30 FPS vector wave + 16-zone touch-to-seek), `Mini DAP (with scrollable Queue)`, `Vinyl Reel (4×2)`, and `Vinyl Reel (2×2)`.
+  - **2 Android Quick Settings Tiles:** Instant `Play / Pause` and `DAC - Exclusive` toggles from the notification shade.
+  - **Complete Offline Utilities:** Spotify-Windows-style **Landscape Split Lyrics**, **Lock Screen Player** with live synced lyrics (One UI 8+ optimized), **Weekly Top 20 & All-Time Wrapped** card exporter (Song / Album / Artist), Sleep Timer with smooth fade-out, and **`SaveYourself` (`.tsubak`)** complete offline backup & restore.
+
+### 7. Secondary Convenience Utilities *(Streaming Edition Only)*
+
+*Strictly optional add-ons in `v5.2.0-streaming` — audio streams still route straight through `Mysivate Engine v5` 64-bit DSP, PEQ, Drasula, Visualizers, and USB DAC Exclusive:*
+
+- **YouTube & SoundCloud Streaming + Local Save:** Native Kotlin YouTube InnerTube + WebView V8 and SoundCloud API v2 clients with embedded `yt-dlp` fallback (plus in-app updater), search/watch history, channel browsing, and direct stream download into your chosen SAF folder.
+- **One-Link Live Radio (`ntfy.sh` / Cloudflare Worker):** Zero-config synchronized listening rooms (`tsusuicide://live/<slug>`) compatible across Android and Web PWA — featuring 3-tier smart track matching (plays your local lossless file first when available, falls back to streaming sync), HTTP server-clock calibration + manual `±0.5s` nudge, **Pass the Aux** shared queue, timestamped **Moment Notes**, and one-tap **10-Band PEQ Profile Sharing**.
 
 ---
 
@@ -99,9 +142,9 @@ Inspect your live bit-depth, sample rate, clock drift, and active DSP stages in 
 
 | Category | Supported Formats & Specifications |
 | :--- | :--- |
-| **DVD-Audio Native** | `.ISO` *(UDF 1.02 / ISO-9660 via zero-mmap `PagedFdReader`)*, `.AOB` *(LPCM 16/20/24-bit & MLP)*, `.MLP` *(Meridian Lossless Packing 5.1 24/96 & 2.0 24/192 bit-exact)* |
-| **DSD Hi-Res** | `.DSF`, `.DFF` *(DSD64 – DSD512, `2.82 – 22.58 MHz` — Hardware UAC2 Native 1-bit & Multistage 64fp PCM)* |
-| **Lossless PCM** | `FLAC`, `Ogg FLAC`, `WavPack (.wv 8–32-bit / 384 kHz + .wvc + wvx)`, `ALAC (.alac / .m4a)`, `Monkey's Audio (.ape)`, `True Audio (.tta)`, `Shorten (.shn)`, `WAV` *(PCM / Float / ADPCM)*, `RF64`, `AIFF / AIFC`, `Apple CAF (.caf)`, `Sun/NeXT AU (.au)`, `QOA (.qoa)` |
+| **DVD-Audio Native** | `.ISO` *(UDF 1.02 / ISO-9660 via zero-mmap `2 MB` LRU `PagedFdReader`)*, `.AOB` *(LPCM 16/20/24-bit & MLP)*, `.MLP` *(Meridian Lossless Packing 5.1 24/96 & 2.0 24/192 bit-exact + `lossless_check_data`)* |
+| **DSD Hi-Res** | `.DSF`, `.DFF` *(DSD64 – DSD512, `2.82 – 22.58 MHz` — Hardware UAC2 Native 1-bit, DoP 1.1 & Multistage 64fp FIR PCM)* |
+| **Lossless PCM** | `FLAC`, `Ogg FLAC`, `WavPack (.wv v4/v5 8–32-bit Int & 32-bit Float up to 384 kHz + .wvc + wvx)`, `ALAC (.alac / .m4a)`, `Monkey's Audio (.ape)`, `True Audio (.tta)`, `Shorten (.shn)`, `WAV` *(PCM / Float / ADPCM)*, `RF64`, `AIFF / AIFC`, `Apple CAF (.caf)`, `Sun/NeXT AU (.au)`, `QOA (.qoa)` |
 | **Containers & Lossy** | `Matroska (.mka / .webm)` *(custom EBML demuxer)*, `MP3`, `AAC`, `Ogg Vorbis`, `Ogg Opus` *(via Android system `libmediandk`)* |
 | **Cue Sheets & Lyrics** | External `.cue` *(UTF-8 / UTF-16 / ANSI, `FLAGS PRE`, `REM HDCD`)*, embedded FLAC `CUESHEET`, `.lrc`, embedded `LYRICS` / `USLT` / `©lyr`, `ID3v1/v2`, `VorbisComment`, `APEv2` |
 | **DSP & Calibration** | `.txt` *(AutoEQ / Equalizer APO PEQ)*, `.wav` / `RF64` / `.irs` *(Mono, Stereo, 4ch True-Stereo BRIR)* |
@@ -110,30 +153,18 @@ Inspect your live bit-depth, sample rate, clock drift, and active DSP stages in 
 
 ## Privacy & Permissions
 
-`tsusilent` strictly enforces a **100% offline** design:
+`tsusilent` follows a strict **Zero Developer Data Collection** policy — zero analytics, zero crash reporters, zero ads, and zero developer servers:
 
-- **No `INTERNET` permission** — the application cannot open network sockets or transmit telemetry.
-- **Storage / SAF (`READ_MEDIA_AUDIO` / `MANAGE_EXTERNAL_STORAGE`):** Used solely to scan local audio files, read `.cue`/`.lrc`/`.wav`/`.irs` files, and export/import `.tsubak` backups.
-- **USB Host (`usbdevfs`, optional):** Activated only when you connect a USB DAC and enable **USB Exclusive Direct** mode.
-- **Microphone (`RECORD_AUDIO`, optional):** Requested only if you enable **Headphone Auto Volume**; performs transient `300 – 3400 Hz` speech detection in RAM with zero recording.
-- **Lock Screen / Overlay (`USE_FULL_SCREEN_INTENT` / `SYSTEM_ALERT_WINDOW`, optional):** Used only when you enable the **Lock Screen Player** in Settings.
+- **Network (`INTERNET` / `ACCESS_NETWORK_STATE`):**
+  - **Pure Offline Edition (`v5.2.0-offline`):** **Completely absent from `AndroidManifest.xml`** — the OS physically prevents any network socket creation.
+  - **Streaming Edition (`v5.2.0-streaming`):** Used solely when you explicitly search/play/download via YouTube/SoundCloud, join/host a Live Radio room, or tap *Update yt-dlp*. All local playback, DSP, USB DAC, DR14, ABX, Sonic Canvas, Visualizers, Wrapped, and `.tsubak` backups run 100% offline.
+- **Storage / SAF (`READ_MEDIA_AUDIO` / `MANAGE_EXTERNAL_STORAGE`):** Scans local audio, reads `.cue`/`.lrc`/`.wav`/`.irs` files, exports Wrapped PNG cards, and manages `.tsubak` backups.
+- **USB Host (`usbdevfs`, optional):** Activated only when a USB DAC is attached and **USB Exclusive Direct** is enabled.
+- **Microphone (`RECORD_AUDIO`, optional):** Requested only if you enable **Headphone Auto Volume**; performs transient `300 – 3400 Hz` speech detection strictly in RAM with zero recording.
+- **Notifications, Quick Tiles & Lock Screen (`POST_NOTIFICATIONS` / `USE_FULL_SCREEN_INTENT` / `SYSTEM_ALERT_WINDOW`, optional):** Powers background playback controls, 11 home screen widgets, 2 Quick Settings Tiles, Weekly Wrapped summaries, and the optional Lock Screen Player.
 
 ---
 
 ## Credits
 
-- **Presented by:** [Tshusui](https://www.instagram.com/tshusui_/?hl=en) *(Developer — Mysivate by Tshusui)*
-- **Software Tester:** MeloBall
-
-*`tsusilent` is the official public release name for the original `tsusui**de` project.*
-
----
-
-## Open Source Licenses
-
-**tsusilent** is a closed-source application built using the following open-source libraries, each licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0):
-
-- **AndroidX & Jetpack Compose** (Core KTX, Lifecycle, Material 3, Navigation, Room, DataStore, Palette, DocumentFile) — © The Android Open Source Project
-- **Kotlin Standard Library & Kotlinx Coroutines** — © JetBrains s.r.o. and Kotlin Programming Language contributors
-- **Coil** (`coil-compose`) — © Coil Contributors
-- **Android System `libmediandk`** — Used dynamically at runtime for MP3, AAC, and Opus decoding
+- *
