@@ -1,6 +1,13 @@
 # tsusilent
 
 **A Flagship Hi-Res Audio Player & Portable Audiophile Lab for Android (`v5.2.0`)**
+## Interface
+
+### Material You 3
+![tsusilent Material You 3](assets/ui-material-you-3.jpg)
+
+### Liquid Glass
+![tsusilent Liquid Glass](assets/ui-liquid-glass.png)
 
 *Built around **`Mysivate Engine v5`** — a 100% Clean-Room C++17 / ARMv8 NEON Audio Engine (0% Media3, 0% ExoPlayer, 0% FFmpeg, 0% Guava), verified by 78 native C++17 unit tests. Native DVD-Audio (`.ISO` / `.AOB` / `.MLP`), WavPack 32-bit/384 kHz, DSD64–DSD512, Direct Linux `usbdevfs` USB DAC Exclusive, 64-bit `double` DSP, ARMv8 NEON TT DR14 Meter, Offline Sonic Canvas Galaxy, Real-Time Visualizers, and 120fps Physical Liquid Glass Pro.*
 
